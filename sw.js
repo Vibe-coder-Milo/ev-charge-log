@@ -3,7 +3,7 @@
 // - Navigations: network-first, falling back to the cached shell when offline.
 // - Firebase / Google APIs: never intercepted (Firestore handles its own offline cache).
 // - Exceptions: Chart.js and the Firebase 11.0.2 module files are cache-first so the shell boots offline.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE_PREFIX = 'charge-log-';
 const CACHE = `${CACHE_PREFIX}${VERSION}`;
 
@@ -14,8 +14,8 @@ const SHELL = [
   'js/firebase.js', 'js/firebase-config.js',
   'js/ui/dashboard.js', 'js/ui/sessions.js', 'js/ui/sheet.js', 'js/ui/menu.js', 'js/ui/toast.js',
   'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
-  'icons/apple-touch-icon.png', 'icons/icon.svg',
+  'icons/battery-192.png', 'icons/battery-512.png', 'icons/battery-maskable-512.png',
+  'icons/battery-180.png', 'icons/icon.svg',
 ];
 
 const CHART_URL = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
