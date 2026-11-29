@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0f9d6e"/>
-  <path transform="translate(256 256) scale(4.2) translate(-50 -50)" fill="#ffffff" d="M58 12 L24 56 L48 56 L40 88 L76 44 L52 44 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b232e"/><stop offset="1" stop-color="#0e1116"/></linearGradient>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d39a"/><stop offset="1" stop-color="#0f9d6e"/></linearGradient>
+<clipPath id="c"><rect x="322" y="290" width="380" height="540" rx="64"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<rect x="432" y="180" width="160" height="90" rx="30" fill="#e8edf2"/>
+<rect x="322" y="290" width="380" height="540" rx="64" fill="#232d3a"/>
+<g clip-path="url(#c)"><rect x="322" y="440" width="380" height="390" fill="url(#f)"/></g>
+<rect x="322" y="290" width="380" height="540" rx="64" fill="none" stroke="#e8edf2" stroke-width="40"/>
+<path transform="translate(512 580) scale(5) translate(-50 -50)" fill="#fff" d="M58 12 L24 56 L48 56 L40 88 L76 44 L52 44 Z"/>
 </svg>
