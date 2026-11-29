@@ -16,3 +16,15 @@
 .ss-empty { text-align: center; padding: 32px 0; display: grid; gap: 4px; }
 .ss-gmail { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
 .ss-need { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 0 7px; font-size: 12px; }
+@media (min-width: 700px) {
+  #sessions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-content: start; }
+  #sessions > .ss-h2, #sessions > .ss-month, #sessions > .ss-more, #sessions > .ss-empty { grid-column: 1 / -1; }
+  .ss-h2 { font-size: 14px; }
+  .ss-month { font-size: 14px; }
+  .ss-row { padding: 12px 14px; }
+  .ss-cost { font-size: 17px; }
+}
+@media (min-width: 1000px) {
+  #sessions { grid-template-columns: minmax(0, 1fr); }
+  .ss-h2 { margin-top: 0; }
+}

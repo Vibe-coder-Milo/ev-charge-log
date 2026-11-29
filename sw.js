@@ -3,7 +3,7 @@
 // - Navigations: network-first, falling back to the cached shell when offline.
 // - Firebase / Google APIs: never intercepted (Firestore handles its own offline cache).
 // - Exceptions: Chart.js and the Firebase 11.0.2 module files are cache-first so the shell boots offline.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE_PREFIX = 'charge-log-';
 const CACHE = `${CACHE_PREFIX}${VERSION}`;
 

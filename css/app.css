@@ -70,3 +70,26 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
   z-index: 100; max-width: calc(100% - 32px); box-shadow: var(--shadow);
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* iPad portrait / small tablets */
+@media (min-width: 700px) {
+  :root { --gutter: 24px; }
+  #app { max-width: 900px; }
+  .fab { right: max(var(--gutter), calc(50% - 450px + var(--gutter))); }
+  .topbar { padding: 12px 0 18px; }
+  .brand { font-size: 17px; }
+}
+/* iPad landscape / large: dashboard left (sticky), sessions right */
+@media (min-width: 1000px) {
+  #app {
+    max-width: 1280px;
+    display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); column-gap: 28px; align-items: start;
+  }
+  .topbar { grid-column: 1 / -1; }
+  #dashboard {
+    grid-column: 1; grid-row: 2; position: sticky; top: calc(env(safe-area-inset-top) + 12px);
+    max-height: calc(100dvh - env(safe-area-inset-top) - 24px); overflow-y: auto; overscroll-behavior: contain;
+  }
+  #sessions { grid-column: 2; grid-row: 2; min-width: 0; }
+  .fab { right: max(var(--gutter), calc(50% - 640px + var(--gutter))); }
+}

@@ -25,3 +25,5 @@
 .mn-gmail p { margin: 0 0 8px; }
 .mn-uid { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; user-select: all; padding: 8px 10px; margin-bottom: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
 .mn-copy { width: 100%; padding: 10px; }
+@media (min-width: 700px) { .mn-pop { right: max(var(--gutter), calc(50% - 450px + var(--gutter))); } }
+@media (min-width: 1000px) { .mn-pop { right: max(var(--gutter), calc(50% - 640px + var(--gutter))); } }
