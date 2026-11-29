@@ -1,7 +1,7 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
 import { doc, setDoc, getDoc, getDocs, collection, deleteDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
-const env = await initializeTestEnvironment({ projectId: 'demo-ev', firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8085 } });
+const env = await initializeTestEnvironment({ projectId: 'demo-ev', firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8').replace('REPLACE_WITH_YOUR_USER_ID', 'alice'), host: '127.0.0.1', port: 8085 } });
 const me = env.authenticatedContext('alice').firestore();
 const other = env.authenticatedContext('mallory').firestore();
 const anon = env.unauthenticatedContext().firestore();
@@ -32,6 +32,8 @@ await t('bad source rejected', assertFails(setDoc(s(me, 'gx'), { ...good(), sour
 await t('gmail row without kWh ok', assertSucceeds(setDoc(s(me, 'gk'), { ...good(), kwh: null, source: 'gmail' })));
 await t('owner fills kWh on gmail row', assertSucceeds(updateDoc(s(me, 'gk'), { kwh: 30, updatedAt: serverTimestamp() })));
 await t('manual row without kWh rejected', assertFails(setDoc(s(me, 'mk'), { ...good(), kwh: null })));
+await t('another signed-in user cannot even use their own space', assertFails(setDoc(doc(other, 'users/mallory/sessions/x'), good())));
+await t('another signed-in user cannot read their own space', assertFails(getDocs(collection(other, 'users/mallory/sessions'))));
 await t('owner delete', assertSucceeds(deleteDoc(s(me))));
 await t('root collection denied', assertFails(setDoc(doc(me, 'other/x'), { a: 1 })));
 await env.cleanup();

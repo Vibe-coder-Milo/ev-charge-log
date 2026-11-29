@@ -163,3 +163,11 @@ Rows added this way show a ✉ badge.
 
 To stop it: Apps Script → ⏰ **Triggers** → delete the `checkReceipts` trigger.
 To add another provider: add an entry to `PROVIDERS` in `Code.gs` with a Gmail search and a parser.
+
+## Single-owner lock (security rules)
+
+`firestore.rules` only lets **one** account use the app. Before publishing the rules in the
+Firebase console, replace `REPLACE_WITH_YOUR_USER_ID` (in `ownerUid()`) with your user ID from the
+app (⋯ → Gmail auto-import → Copy). Any other account — even one that signs in successfully — can
+read and write nothing. The Gmail Apps Script is unaffected (it writes as the project owner).
+If you publish the rules without your ID, the app shows "Permission denied" for everyone, including you.

@@ -2,8 +2,14 @@ rules_version = '2';
 // Only the signed-in owner can read/write their own data. Everything else is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Single-owner lock: only this one account can use the app at all.
+    // Put your user ID between the quotes below (app → ⋯ → Gmail auto-import → Copy).
+    function ownerUid() {
+      return 'REPLACE_WITH_YOUR_USER_ID';
+    }
+
     function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return request.auth != null && request.auth.uid == uid && uid == ownerUid();
     }
 
     function validSession(d) {
