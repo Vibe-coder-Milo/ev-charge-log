@@ -53,9 +53,30 @@ async function boot() {
   store.setErrorHandler((e) => toast(e.code === 'permission-denied' ? 'Permission denied — check Firestore rules are published' : 'Sync error: ' + (e.message || e)));
   signOutFn = async () => { await fb.signOut(); location.reload(); };
   $('signin-btn').addEventListener('click', () => fb.signIn().catch((e) => toast('Sign-in failed: ' + e.message)));
+  const emailErr = (e) => {
+    const c = e && e.code;
+    if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(c)) return "Wrong email or password — or you haven't set a password yet (⋯ menu → Password for other devices)";
+    if (c === 'auth/operation-not-allowed') return "Email sign-in isn't turned on in Firebase yet";
+    if (c === 'auth/too-many-requests') return 'Too many attempts, try again later';
+    if (c === 'auth/invalid-email') return 'Enter a valid email address';
+    return 'Sign-in failed: ' + ((e && e.message) || e);
+  };
+  $('email-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = $('email-btn');
+    const email = $('email-input').value.trim(), pass = $('email-pass').value;
+    if (!email || !pass) { toast('Enter your email and password'); return; }
+    btn.disabled = true;
+    try { await fb.signInWithEmail(email, pass); } catch (e) { toast(emailErr(e), 4500); } finally { btn.disabled = false; }
+  });
+  $('forgot-btn').addEventListener('click', async () => {
+    const email = $('email-input').value.trim();
+    if (!email) { toast('Type your email first'); return; }
+    try { await fb.resetPassword(email); toast('Reset email sent'); } catch (e) { toast(emailErr(e), 4500); }
+  });
   fb.onUser((user) => {
     if (!user) { $('signin').hidden = false; $('app').hidden = true; return; }
-    state.user = { uid: user.uid, name: user.displayName };
+    state.user = { uid: user.uid, name: user.displayName, email: user.email };
     store.setUser(user.uid);
     startData();
   });

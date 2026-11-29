@@ -49,6 +49,7 @@ export function openMenu({ state, store, signOut }) {
       item('Manage chargers', showChargers),
       item('Gmail auto-import', showGmail),
     ];
+    if (!state.demo) items.splice(2, 0, item('Password for other devices', showPassword));
     if (!state.demo) items.push(item('Sign out', () => { close(); signOut?.(); }));
     const foot = el('div', 'mn-foot muted', state.demo ? "Demo mode — changes aren't saved" : (state.user?.name || 'Signed in'));
     pop.replaceChildren(...items, foot);
@@ -72,6 +73,42 @@ export function openMenu({ state, store, signOut }) {
     }
     pop.replaceChildren(head, body);
     (body.querySelector('button') || back).focus({ preventScroll: true });
+  }
+
+  async function showPassword() {
+    const head = el('div', 'mn-head');
+    const back = el('button', 'mn-back', '‹ Back'); back.type = 'button';
+    head.append(back, el('b', null, 'Password'));
+    back.addEventListener('click', showMain);
+    const fb = await import('../firebase.js');
+    const body = el('form', 'mn-gmail');
+    body.noValidate = true;
+    const status = el('p', 'muted');
+    const paintStatus = () => { status.textContent = fb.hasPassword() ? 'Password is set' : 'No password yet'; };
+    paintStatus();
+    const input = el('input'); input.type = 'password'; input.minLength = 8; input.autocomplete = 'new-password';
+    input.placeholder = 'New password (8+ characters)'; input.setAttribute('aria-label', 'New password');
+    const save = el('button', 'btn btn-primary mn-copy', 'Save'); save.type = 'submit';
+    body.append(el('p', null, 'Signed in as:'), el('code', 'mn-uid', state.user?.email || 'unknown'), status, input, save);
+    body.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (input.value.length < 8) { toast('Use at least 8 characters'); return; }
+      save.disabled = true;
+      try {
+        await fb.setPassword(input.value);
+        input.value = '';
+        paintStatus();
+        toast('Password saved — use it to sign in on your iPad');
+      } catch (e) {
+        const c = e && e.code;
+        toast(c === 'auth/operation-not-allowed' ? 'Turn on Email/Password in Firebase first (Authentication → Sign-in method)'
+          : c === 'auth/weak-password' ? 'Use at least 8 characters'
+          : ['auth/credential-already-in-use', 'auth/email-already-in-use'].includes(c) ? 'That email already has a separate account — contact support'
+          : 'Could not save password', 4500);
+      } finally { save.disabled = false; }
+    });
+    pop.replaceChildren(head, body);
+    input.focus({ preventScroll: true });
   }
 
   function showChargers() {

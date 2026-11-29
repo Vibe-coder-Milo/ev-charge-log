@@ -3,6 +3,8 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebas
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   onAuthStateChanged, signOut as fbSignOut, connectAuthEmulator,
+  signInWithEmailAndPassword, sendPasswordResetEmail, updatePassword, linkWithCredential,
+  EmailAuthProvider, reauthenticateWithPopup,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator,
@@ -42,3 +44,22 @@ export async function signIn() {
 
 export const signOut = () => fbSignOut(auth);
 export const onUser = (cb) => onAuthStateChanged(auth, cb);
+
+// Email + password (linked to the same account as Google, so the uid and data path stay the same).
+export const signInWithEmail = (email, password) => signInWithEmailAndPassword(auth, email, password);
+export const resetPassword = (email) => sendPasswordResetEmail(auth, email);
+export const hasPassword = () => !!auth?.currentUser?.providerData?.some((p) => p.providerId === 'password');
+
+export async function setPassword(password) {
+  const attempt = () => {
+    const u = auth.currentUser;
+    return hasPassword() ? updatePassword(u, password) : linkWithCredential(u, EmailAuthProvider.credential(u.email, password));
+  };
+  try {
+    await attempt();
+  } catch (e) {
+    if (e.code !== 'auth/requires-recent-login') throw e;
+    await reauthenticateWithPopup(auth.currentUser, new GoogleAuthProvider());
+    await attempt();
+  }
+}

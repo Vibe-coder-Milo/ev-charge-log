@@ -28,6 +28,14 @@
       <div class="brand">⚡ EV Charge Log</div>
       <p class="muted">Sign in to see your charging history. Only your account can read or change your data.</p>
       <button id="signin-btn" class="btn btn-primary">Sign in with Google</button>
+      <div class="signin-or muted" aria-hidden="true"><span>or</span></div>
+      <form id="email-form" class="email-form" novalidate>
+        <input id="email-input" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
+        <input id="email-pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+        <button id="email-btn" type="submit" class="btn btn-secondary">Sign in with email</button>
+        <button id="forgot-btn" type="button" class="link-btn">Forgot password?</button>
+      </form>
+      <p class="signin-hint muted">On iPad/iPhone use email sign-in. First set a password from the app menu on a device where Google sign-in works.</p>
     </div>
   </section>
 

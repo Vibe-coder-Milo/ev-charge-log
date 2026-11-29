@@ -55,6 +55,16 @@ It is safe to run the import again. It will not create duplicates.
 
 ---
 
+## Signing in on iPad / iPhone
+
+Safari on iPad/iPhone blocks the cross-site storage Google sign-in needs, so use email + password
+(linked to your same account, so your data is the same).
+
+1. Firebase console → **Authentication** → **Sign-in method** → **Add new provider** →
+   **Email/Password** → **Enable** (only the first toggle) → **Save**.
+2. On a computer/Android signed in with Google: **⋯** → **Password for other devices** → set a password.
+3. On the iPad, sign in with your email + that password.
+
 ## Daily use
 
 Open the app and tap the green **+** button. Enter the date, kWh added, the total cost, and optionally the charger and a note. Tap save.

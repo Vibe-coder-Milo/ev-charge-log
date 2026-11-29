@@ -56,6 +56,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
 }
 .signin { min-height: 100dvh; display: grid; place-items: center; padding: var(--gutter); }
 .signin-card { max-width: 360px; text-align: center; display: grid; gap: 16px; }
+.signin-card { width: 100%; }
+.signin-or { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.signin-or::before, .signin-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.email-form { display: grid; gap: 10px; }
+.email-form input { font-size: 16px; }
+.email-form .btn:disabled { opacity: .6; cursor: default; }
+.link-btn { color: var(--accent); font-size: 14px; font-weight: 600; padding: 4px; justify-self: center; }
+.signin-hint { font-size: 13px; margin: 0; }
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 96px);
   background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px;
