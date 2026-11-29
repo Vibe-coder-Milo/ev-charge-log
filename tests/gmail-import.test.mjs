@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const ctx = { module: { exports: {} } };
 vm.runInNewContext(readFileSync(new URL('../gmail-import/Code.gs', import.meta.url), 'utf8'), ctx);
-const { parseEneready, parseUnionEnergy, findDuplicate } = ctx.module.exports;
+const { parseEneready, parseUnionEnergy, findDuplicate, htmlToText } = ctx.module.exports;
 const history = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url)));
 
 const ENEREADY_BODY = `Receipt from ENEREADY PTE. LTD. Receipt #1949-9180
@@ -80,4 +80,43 @@ test('duplicates: new or different charges are NOT skipped', () => {
   assert.equal(findDuplicate({ date: '2026-09-14', cost: 22.27, kwh: null }, s, 'gmail-z'), null);
   // same document id = already imported
   assert.ok(findDuplicate({ date: '2030-01-01', cost: 1, kwh: null }, [{ id: 'gmail-z', date: '2026-01-01', cost: 9 }], 'gmail-z'));
+});
+
+// Same structure as the real Union Energy email (HTML only, no plain-text part). Personal details removed.
+const UNION_HTML = `<meta http-equiv="Content-Type" content="text/html; charset=utf-8"><table width="100%"><tr><td><table><tr><td><table width="608px">
+<tr><td><img alt="logo" src="x.jpg"></td><td style="text-align: right;">Receipt</td></tr>
+<tr><td colspan="2"><b>Electric Vehicle Charging Summary</b></td></tr>
+<tr><td colspan="2">Receipt To: <b>someone@example.com</b></td></tr>
+<tr><td colspan="2"><b>RECEIPT DETAILS</b></td></tr>
+<tr style="line-height: 1.5;"><td style="text-align: left; width: 45%;">Transaction ID</td><td style="text-align: right; width: 55%;">58494</td></tr>
+<tr><td>Receipt No.</td><td>UPS2026092500060</td></tr>
+<tr><td style="text-align: left;">Charging Start Time</td><td style="text-align: right;">25/09/2026 17:27:59 GMT+8.00</td></tr>
+<tr><td style="text-align: left;">Site Name</td><td style="text-align: right;">Kian Teck Dormitory</td></tr>
+<tr><td>Charger Type</td><td>DC</td></tr>
+<tr><td><b>CHARGING FEES BREAKDOWN</b></td><td><b>S$10.14 (Includes 9% GST)</b></td></tr>
+<tr><td>Charging Fee Period 1</td><td>25/09/2026 17:27 To 25/09/2026 17:56</td></tr>
+<tr><td></td><td>22.546kWh Delivered</td></tr>
+<tr><td></td><td>S$0.50/kWh, With Discount 10.00%</td></tr>
+<tr><td></td><td>S$10.14</td></tr>
+<tr><td><b>VOUCHERS</b></td><td><b>(S$1.50)</b></td></tr>
+<tr><td>Charging Fee Subtotal</td><td>S$10.14</td></tr>
+<tr><td>Idle Fee Subtotal</td><td>S$0.00</td></tr>
+<tr><td>Voucher Fee Subtotal</td><td>(S$1.50)</td></tr>
+<tr><td style="text-align: left;">Final Payment Amount (After Applicable Discount)</td><td style="text-align: right;">S$8.64</td></tr>
+<tr><td>Exchange Rate</td><td>1.000000</td></tr>
+</table></td></tr></table></td></tr></table>`;
+
+test('Union Energy HTML-only email (what Apps Script actually gets)', () => {
+  const r = parseUnionEnergy(htmlToText(UNION_HTML), 'EV Charging Receipt', new Date('2026-09-25T10:08:00Z'));
+  assert.deepEqual({ ...r }, { date: '2026-09-25', cost: 8.64, kwh: 22.546, note: 'Kian Teck Dormitory' });
+  const s = history.map((h, i) => ({ id: 'h' + i, ...h }));
+  assert.ok(findDuplicate(r, s, 'gmail-q'), 'already in history → skipped');
+});
+
+test('Union Energy: flattened plain text without pipes still parses', () => {
+  const flat = UNION_HTML.replace(/<[^>]+>/g, '\n').replace(/\n+/g, '\n');
+  const r = parseUnionEnergy(flat, '', new Date('2026-09-25T10:08:00Z'));
+  assert.equal(r.cost, 8.64);
+  assert.equal(r.kwh, 22.546);
+  assert.equal(r.date, '2026-09-25');
 });

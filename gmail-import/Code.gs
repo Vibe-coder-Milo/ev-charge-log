@@ -28,6 +28,7 @@ const PROVIDERS = [
     // "EV Charging Receipt" from evc-noreply@unionenergy.com.sg
     query: 'from:evc-noreply@unionenergy.com.sg',
     parse: parseUnionEnergy,
+    html: true, // HTML-only email: read the table, not Gmail's flattened plain text
   },
 ];
 
@@ -63,7 +64,8 @@ function run_(dryRun) {
     threads.forEach((thread) => {
       let allOk = true;
       thread.getMessages().forEach((msg) => {
-        const r = p.parse(msg.getPlainBody(), msg.getSubject(), msg.getDate());
+        const body = p.html ? htmlToText(msg.getBody()) : msg.getPlainBody();
+        const r = p.parse(body, msg.getSubject(), msg.getDate());
         if (!r) {
           unreadable++; allOk = false;
           Logger.log('? Could not read: %s (%s)', msg.getSubject(), msg.getDate());
@@ -94,6 +96,18 @@ function run_(dryRun) {
 // ---------- Pure functions (unit-tested in tests/gmail-import.test.mjs) ----------
 
 function sgDate_(d) { return new Date(d.getTime() + 8 * 3600000).toISOString().slice(0, 10); } // UTC+8
+/** HTML email → text with table cells as "a | b" and rows/breaks as new lines. */
+function htmlToText(html) {
+  return String(html || '')
+    .replace(/<(style|script)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<\/t[dh]>/gi, ' | ')
+    .replace(/<(br|\/tr|\/p|\/div)[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#36;/g, '$')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n');
+}
+
 function money_(str) { return Math.round(parseFloat(String(str).replace(/,/g, '')) * 100) / 100; }
 
 /** ENEREADY Stripe receipt → { date, cost, kwh: null, note: null } | null */
@@ -110,15 +124,15 @@ function parseEneready(body, subject, emailDate) {
 /** Union Energy receipt → { date, cost, kwh, note: site name } | null */
 function parseUnionEnergy(body, subject, emailDate) {
   const text = body || '';
-  const amt = /Final Payment Amount[^|\n]*\|\s*S\$\s*([\d,]+(?:\.\d{1,2})?)/i.exec(text);
+  const amt = /Final Payment Amount[^|\n]*[|\s]*S\$\s*([\d,]+(?:\.\d{1,2})?)/i.exec(text);
   if (!amt) return null;
   const cost = money_(amt[1]);
   if (!(cost >= 0 && cost < 500)) return null;
   let kwh = 0, any = false, k;
   const re = /([\d.]+)\s*kWh Delivered/gi;
   while ((k = re.exec(text))) { kwh += parseFloat(k[1]); any = true; } // sum every fee period
-  const start = /Charging Start Time\s*\|\s*(\d{2})\/(\d{2})\/(\d{4})/i.exec(text);
-  const site = /Site Name\s*\|\s*([^|\n]+?)\s*\|/i.exec(text);
+  const start = /Charging Start Time[\s|]*(\d{2})\/(\d{2})\/(\d{4})/i.exec(text);
+  const site = /Site Name\s*\|\s*([^|\n]+?)\s*(?:\||\n|$)/i.exec(text);
   return {
     date: start ? `${start[3]}-${start[2]}-${start[1]}` : sgDate_(emailDate),
     cost: cost,
@@ -217,4 +231,4 @@ function checkConfig_() {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { parseEneready, parseUnionEnergy, findDuplicate };
+if (typeof module !== 'undefined') module.exports = { parseEneready, parseUnionEnergy, findDuplicate, htmlToText };
