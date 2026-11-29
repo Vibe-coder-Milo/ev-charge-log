@@ -1,5 +1,5 @@
 // Dashboard: hero (this month vs last), three tiles, monthly cost & kWh chart.
-import { summary, monthlySeries } from '../model.js';
+import { summary, monthlySeries, sortNewestFirst } from '../model.js';
 
 const money = new Intl.NumberFormat('en-SG', { style: 'currency', currency: 'SGD', currencyDisplay: 'narrowSymbol' });
 const $m = (x) => money.format(x).replace(/^SGD\s?/, '$');
@@ -25,6 +25,10 @@ function build(el) {
     return n;
   };
   const root = mk('div', 'dash', el);
+  const banner = mk('button', 'dash-banner', root);
+  banner.type = 'button';
+  banner.hidden = true;
+  banner.addEventListener('click', () => { if (banner.dataset.id) openNeedKwh(banner.dataset.id); });
   const hero = mk('div', 'dash-hero', root);
   const heroLabel = mk('div', 'dash-hero-label', hero);
   const heroBig = mk('div', 'dash-hero-big num', hero);
@@ -49,7 +53,26 @@ function build(el) {
   const canvas = mk('canvas', '', cv);
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'Monthly cost as bars and kWh as a line');
-  refs = { hero, heroLabel, heroBig, heroCmp, heroDelta, heroVs, heroMeta, tAvg, tCost, tKwh, card, canvas };
+  refs = { banner, hero, heroLabel, heroBig, heroCmp, heroDelta, heroVs, heroMeta, tAvg, tCost, tKwh, card, canvas };
+}
+
+// Opens the edit sheet by clicking the matching row in #sessions (expanding "Show all" first if it's beyond the limit).
+function openNeedKwh(id) {
+  const find = () => [...document.querySelectorAll('#sessions .ss-row')].find((b) => b.dataset.id === id);
+  let row = find();
+  if (!row) { document.querySelector('#sessions .ss-more')?.click(); row = find(); }
+  row?.click();
+}
+
+function renderBanner(need) {
+  const b = refs.banner;
+  b.hidden = need.length === 0;
+  if (!need.length) { delete b.dataset.id; return; }
+  const oldest = sortNewestFirst(need).at(-1);
+  const names = new Set(need.map((s) => s.charger || ''));
+  const what = names.size === 1 && oldest.charger ? oldest.charger : 'receipt';
+  b.dataset.id = oldest.id;
+  b.textContent = `✉ ${need.length} ${what} charge${need.length === 1 ? '' : 's'} need${need.length === 1 ? 's' : ''} kWh — tap to add`;
 }
 
 function renderHero(sum, hasAny) {
@@ -153,6 +176,7 @@ export function renderDashboard(el, state) {
   }
   const sessions = state.sessions || [];
   const sum = summary(sessions);
+  renderBanner(sum.needKwh);
   renderHero(sum, sessions.length > 0);
   refs.tAvg.textContent = '$' + nf(sum.total.avgRate, 3);
   refs.tCost.textContent = $m(sum.total.cost);

@@ -47,11 +47,31 @@ export function openMenu({ state, store, signOut }) {
     const items = [
       item('Export CSV', () => { exportCSV(state); close(); toast('CSV downloaded'); }),
       item('Manage chargers', showChargers),
+      item('Gmail auto-import', showGmail),
     ];
     if (!state.demo) items.push(item('Sign out', () => { close(); signOut?.(); }));
     const foot = el('div', 'mn-foot muted', state.demo ? "Demo mode — changes aren't saved" : (state.user?.name || 'Signed in'));
     pop.replaceChildren(...items, foot);
     items[0].focus({ preventScroll: true });
+  }
+
+  function showGmail() {
+    const head = el('div', 'mn-head');
+    const back = el('button', 'mn-back', '‹ Back'); back.type = 'button';
+    head.append(back, el('b', null, 'Gmail auto-import'));
+    back.addEventListener('click', showMain);
+    const body = el('div', 'mn-gmail');
+    const uid = state.user?.uid;
+    if (!uid) body.append(el('p', 'muted', 'Sign in to see your user ID'));
+    else {
+      const copy = el('button', 'btn btn-secondary mn-copy', 'Copy'); copy.type = 'button';
+      copy.addEventListener('click', () => {
+        navigator.clipboard.writeText(uid).then(() => toast('Copied'), () => toast('Could not copy'));
+      });
+      body.append(el('p', null, 'Your user ID (for the Gmail script):'), el('code', 'mn-uid', uid), copy);
+    }
+    pop.replaceChildren(head, body);
+    (body.querySelector('button') || back).focus({ preventScroll: true });
   }
 
   function showChargers() {

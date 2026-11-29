@@ -21,3 +21,7 @@
 .mn-addrow { display: flex; gap: 8px; padding: 8px 12px; }
 .mn-add { padding: 8px 14px; }
 .mn-save { display: block; width: calc(100% - 24px); margin: 4px 12px 12px; padding: 12px; }
+.mn-gmail { padding: 12px 18px 16px; font-size: 14px; }
+.mn-gmail p { margin: 0 0 8px; }
+.mn-uid { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; user-select: all; padding: 8px 10px; margin-bottom: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.mn-copy { width: 100%; padding: 10px; }

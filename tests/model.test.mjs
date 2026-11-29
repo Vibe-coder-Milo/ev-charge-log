@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { flagOf, validate, monthlySeries, summary, toCSV, shiftMonth } from '../js/model.js';
+import { flagOf, validate, monthlySeries, summary, toCSV, shiftMonth, needsKwh, rate } from '../js/model.js';
 
 const history = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url)));
 const NOW = new Date('2026-11-29T10:00:00');
@@ -50,4 +50,18 @@ test('CSV escapes quotes and includes header', () => {
   const csv = toCSV([{ date: '2026-01-01', kwh: 10, cost: 5, charger: 'Home', note: 'said "hi"' }]);
   assert.match(csv, /^date,kwh,cost_sgd/);
   assert.match(csv, /"said ""hi"""/);
+});
+
+test('receipt-only sessions (kwh null) count in cost but not kWh or avg rate', () => {
+  const r = { date: '2026-11-28', kwh: null, cost: 19.32, charger: 'ENEREADY', source: 'gmail' };
+  assert.equal(needsKwh(r), true);
+  assert.equal(rate(r), null);
+  assert.equal(flagOf(r), null);
+  const x = summary([...history, r], NOW);
+  assert.equal(x.total.cost.toFixed(2), '1218.07');
+  assert.equal(x.total.kwh.toFixed(3), '2606.681');
+  assert.equal(x.total.avgRate.toFixed(3), '0.460');
+  assert.equal(x.needKwh.length, 1);
+  assert.equal(x.current.cost, 19.32);
+  assert.match(toCSV([r]), /kWh needed/);
 });

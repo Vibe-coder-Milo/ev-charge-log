@@ -1,7 +1,7 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
 import { doc, setDoc, getDoc, getDocs, collection, deleteDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
-const env = await initializeTestEnvironment({ projectId: 'demo-ev', firestore: { rules: readFileSync('new URL('../firestore.rules', import.meta.url)', 'utf8'), host: '127.0.0.1', port: 8085 } });
+const env = await initializeTestEnvironment({ projectId: 'demo-ev', firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8085 } });
 const me = env.authenticatedContext('alice').firestore();
 const other = env.authenticatedContext('mallory').firestore();
 const anon = env.unauthenticatedContext().firestore();
@@ -29,6 +29,9 @@ await t('other settings read denied', assertFails(getDoc(doc(other, 'users/alice
 await t('gmail-sourced create ok', assertSucceeds(setDoc(s(me, 'gm'), { ...good(), source: 'gmail', receiptId: 'msg123' })));
 await t('owner can edit gmail row', assertSucceeds(updateDoc(s(me, 'gm'), { cost: 9, updatedAt: serverTimestamp() })));
 await t('bad source rejected', assertFails(setDoc(s(me, 'gx'), { ...good(), source: 'hacker' })));
+await t('gmail row without kWh ok', assertSucceeds(setDoc(s(me, 'gk'), { ...good(), kwh: null, source: 'gmail' })));
+await t('owner fills kWh on gmail row', assertSucceeds(updateDoc(s(me, 'gk'), { kwh: 30, updatedAt: serverTimestamp() })));
+await t('manual row without kWh rejected', assertFails(setDoc(s(me, 'mk'), { ...good(), kwh: null })));
 await t('owner delete', assertSucceeds(deleteDoc(s(me))));
 await t('root collection denied', assertFails(setDoc(doc(me, 'other/x'), { a: 1 })));
 await env.cleanup();

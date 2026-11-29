@@ -1,5 +1,5 @@
 // Recent sessions list, grouped by month. Rebuilt on every data change (cheap; <=1000 rows).
-import { rate, flagOf, sortNewestFirst, monthKey } from '../model.js';
+import { rate, flagOf, needsKwh, sortNewestFirst, monthKey } from '../model.js';
 
 const INITIAL = 20;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -16,11 +16,13 @@ const money = (v) => `$${v.toFixed(2)}`;
 function rowFor(s, onOpen) {
   const b = el('button', 'ss-row');
   b.type = 'button';
+  b.dataset.id = s.id;
   const dt = el('div', 'ss-date');
   dt.append(el('b', null, String(+s.date.slice(8, 10))), MONTHS[+s.date.slice(5, 7) - 1] || '');
   const mid = el('div', 'ss-mid');
   const top = el('div', 'ss-top');
-  top.append(el('b', 'num', `${s.kwh} kWh`));
+  if (needsKwh(s)) top.append(el('span', 'badge ss-need', 'kWh needed'));
+  else top.append(el('b', 'num', `${s.kwh} kWh`));
   const r = rate(s);
   if (r !== null) top.append(' ', el('span', 'muted num ss-rate', `$${r.toFixed(3)}`));
   if (s.source === 'gmail') {

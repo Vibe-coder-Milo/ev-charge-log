@@ -1,5 +1,5 @@
 // Add / edit / delete bottom sheet. All user text goes through textContent / .value (never innerHTML).
-import { rate, flagOf, todayISO } from '../model.js';
+import { rate, flagOf, needsKwh, todayISO } from '../model.js';
 import { toast } from './toast.js';
 
 const el = (tag, cls, text) => {
@@ -43,8 +43,15 @@ export function openSheet({ session, state, store }) {
   const body = el('div', 'sh-body');
   const kwh = el('input', 'sh-big'); kwh.inputMode = 'decimal'; kwh.placeholder = '0.0'; kwh.autocomplete = 'off';
   const cost = el('input', 'sh-big'); cost.inputMode = 'decimal'; cost.placeholder = '0.00'; cost.autocomplete = 'off';
+  const needK = editing && needsKwh(session);
+  const kwhField = labelled('kWh', kwh, 'sh-kwh');
+  if (needK) {
+    const h = el('div', 'sh-help', 'Check kWh in the ENEREADY app');
+    h.id = 'sh-kwh-help'; kwh.setAttribute('aria-describedby', h.id);
+    kwhField.append(h);
+  }
   const row2 = el('div', 'sh-g2');
-  row2.append(labelled('kWh', kwh, 'sh-kwh'), labelled('Cost (SGD)', cost, 'sh-cost'));
+  row2.append(kwhField, labelled('Cost (SGD)', cost, 'sh-cost'));
   const readout = el('div', 'sh-rate num');
   readout.setAttribute('aria-live', 'polite');
   const rateText = el('span'); const flagText = el('span', 'badge');
@@ -108,7 +115,7 @@ export function openSheet({ session, state, store }) {
     } else { rateText.textContent = ''; flagText.textContent = ''; flagText.hidden = true; }
   };
   kwh.addEventListener('input', update); cost.addEventListener('input', update);
-  if (editing) { kwh.value = session.kwh; cost.value = session.cost.toFixed(2); }
+  if (editing) { kwh.value = needK ? '' : session.kwh; cost.value = session.cost.toFixed(2); }
   update();
 
   // lifecycle
@@ -179,6 +186,6 @@ export function openSheet({ session, state, store }) {
     if (e.target.matches('input, textarea')) setTimeout(() => e.target.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 250);
   });
 
-  if (!editing) kwh.focus({ preventScroll: true });
+  if (!editing || needK) kwh.focus({ preventScroll: true });
   else save.focus({ preventScroll: true });
 }

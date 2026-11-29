@@ -1,5 +1,9 @@
 // Pure data helpers — no DOM, no Firebase. Unit-tested in tests/model.test.mjs.
-// A Session is { id, date: 'YYYY-MM-DD', kwh: number, cost: number, charger: string|null, note: string|null }
+// A Session is { id, date: 'YYYY-MM-DD', kwh: number|null, cost: number, charger: string|null, note: string|null,
+//                 source: 'manual'|'gmail'|'import' }
+// kwh is null only for sessions auto-added from a receipt that has no kWh ("kWh needed").
+
+export const needsKwh = (s) => s.kwh == null;
 
 export const FLAG_MIN_RATE = 0.2;
 export const FLAG_MAX_RATE = 1.2;
@@ -9,6 +13,7 @@ export const rate = (s) => (s.kwh > 0 ? s.cost / s.kwh : null);
 
 /** Returns a human reason string if the session looks suspicious, else null. */
 export function flagOf(s) {
+  if (needsKwh(s)) return null; // shown as "kWh needed" instead
   const reasons = [];
   if (s.kwh < FLAG_MIN_KWH) reasons.push(`only ${s.kwh} kWh`);
   const r = rate(s);
@@ -46,7 +51,7 @@ export function monthlySeries(sessions, now = new Date()) {
   for (const s of sessions) {
     const k = monthKey(s.date);
     const a = (map[k] ||= { key: k, cost: 0, kwh: 0, n: 0 });
-    a.cost += s.cost; a.kwh += s.kwh; a.n++;
+    a.cost += s.cost; a.kwh += s.kwh ?? 0; a.n++;
   }
   const keys = Object.keys(map).sort();
   const end = [keys.at(-1), monthKey(todayISO(now))].sort().at(-1);
@@ -68,8 +73,13 @@ export function summary(sessions, now = new Date()) {
   const latest = withData.at(-1) || null;
   const latestPrev = withData.at(-2) || null;
   const cost = sessions.reduce((a, s) => a + s.cost, 0);
-  const kwh = sessions.reduce((a, s) => a + s.kwh, 0);
-  return { current, previous, latest, latestPrev, total: { cost, kwh, n: sessions.length, avgRate: kwh ? cost / kwh : 0 } };
+  const kwh = sessions.reduce((a, s) => a + (s.kwh ?? 0), 0);
+  // Avg $/kWh only over sessions whose kWh is known, so receipt-only sessions don't skew it.
+  const known = sessions.filter((s) => !needsKwh(s));
+  const knownCost = known.reduce((a, s) => a + s.cost, 0);
+  const needKwh = sessions.filter(needsKwh);
+  return { current, previous, latest, latestPrev, needKwh,
+    total: { cost, kwh, n: sessions.length, avgRate: kwh ? knownCost / kwh : 0 } };
 }
 
 export const sortNewestFirst = (sessions) =>
@@ -77,10 +87,10 @@ export const sortNewestFirst = (sessions) =>
 
 export function toCSV(sessions) {
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['date', 'kwh', 'cost_sgd', 'sgd_per_kwh', 'charger', 'note', 'flag'];
+  const head = ['date', 'kwh', 'cost_sgd', 'sgd_per_kwh', 'charger', 'note', 'flag', 'source'];
   const rows = [...sessions].sort((a, b) => a.date.localeCompare(b.date)).map((s) =>
-    [s.date, s.kwh, s.cost.toFixed(2), rate(s)?.toFixed(3) ?? '', s.charger, s.note, flagOf(s)].map(q).join(','));
+    [s.date, s.kwh ?? '', s.cost.toFixed(2), rate(s)?.toFixed(3) ?? '', s.charger, s.note, flagOf(s) ?? (needsKwh(s) ? 'kWh needed' : ''), s.source ?? 'manual'].map(q).join(','));
   return [head.join(','), ...rows].join('\n') + '\n';
 }
 
-export const DEFAULT_CHARGERS = ['Home', 'SP', 'Shell Recharge', 'Charge+'];
+export const DEFAULT_CHARGERS = ['Home', 'SP', 'Shell Recharge', 'Charge+', 'ENEREADY', 'Union Energy'];

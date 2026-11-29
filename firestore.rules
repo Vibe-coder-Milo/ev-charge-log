@@ -10,7 +10,8 @@ service cloud.firestore {
       return d.keys().hasOnly(['date', 'kwh', 'cost', 'charger', 'note', 'createdAt', 'updatedAt', 'source', 'receiptId'])
         && d.keys().hasAll(['date', 'kwh', 'cost', 'createdAt', 'updatedAt'])
         && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && d.kwh is number && d.kwh > 0 && d.kwh < 200
+        && ((d.kwh is number && d.kwh > 0 && d.kwh < 200)
+            || (d.kwh == null && ('source' in d) && d.source == 'gmail')) // receipt with no kWh yet
         && d.cost is number && d.cost >= 0 && d.cost < 500
         && (!('charger' in d) || d.charger == null || (d.charger is string && d.charger.size() <= 40))
         && (!('note' in d) || d.note == null || (d.note is string && d.note.size() <= 300))

@@ -116,3 +116,40 @@ Each person's data lives under their own user ID. The security rules in `firesto
 This repository is public, so anyone can read the code. Your charging data is not public. It is stored in your Firebase project, and the security rules only let your own Google account read or change it. Anyone else who opens the app sees the sign-in screen and nothing else.
 
 The Firebase web config values (the `apiKey` and similar) identify your project. They are not passwords, and they do not give access to your data on their own.
+
+## Gmail auto-import (ENEREADY, Union Energy)
+
+A small Google Apps Script in **your own Google account** checks Gmail every hour for charging
+receipts and adds any that aren't already in the app. It compares each receipt with your existing
+sessions (same amount to the cent, date within a day, and similar kWh where the receipt has it), so
+charges you've already logged are skipped. Processed emails get the Gmail label `ev-logged`.
+
+| Provider | Email from | What gets added |
+|---|---|---|
+| Union Energy | `evc-noreply@unionenergy.com.sg` | date, kWh, amount paid (after vouchers), site name as note |
+| ENEREADY | Stripe receipts (`receipts+…@stripe.com`) | date and amount only → shows **kWh needed**; tap the banner to add kWh from the ENEREADY app |
+
+Rows added this way show a ✉ badge.
+
+### Setup (about 5 minutes, once)
+
+1. **Update the Firestore rules**: Firebase console → Firestore → Rules → paste the current
+   [`firestore.rules`](firestore.rules) → **Publish** (receipt rows need the new rules).
+2. **Copy your user ID**: open the app → **⋯** → **Gmail auto-import** → **Copy**.
+3. Go to <https://script.google.com> → **New project**. Name it `EV Charge Log – Gmail import`.
+4. Replace everything in `Code.gs` with [`gmail-import/Code.gs`](gmail-import/Code.gs).
+   Paste your user ID into `USER_ID: '…'` near the top. Press **Save** (💾).
+5. ⚙️ **Project Settings** → tick **Show "appsscript.json" manifest file in editor**. Back in the
+   **Editor**, open `appsscript.json` and replace its contents with
+   [`gmail-import/appsscript.json`](gmail-import/appsscript.json). **Save**.
+6. In the function dropdown at the top choose **`previewImport`** → **Run**. Google asks for
+   permission: **Review permissions** → choose your account → "Google hasn't verified this app" →
+   **Advanced** → **Go to EV Charge Log – Gmail import (unsafe)** → **Allow**.
+   (It's "unverified" only because you wrote it yourself — it runs in your account only.)
+7. Read the **Execution log**: `+ Would add` lines are receipts not yet in the app; `= Already in app`
+   are skipped. Nothing is written in this preview.
+8. If the list looks right, choose **`setup`** → **Run**. It imports the missing receipts now and
+   checks every hour from then on.
+
+To stop it: Apps Script → ⏰ **Triggers** → delete the `checkReceipts` trigger.
+To add another provider: add an entry to `PROVIDERS` in `Code.gs` with a Gmail search and a parser.

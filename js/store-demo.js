@@ -1,5 +1,5 @@
 // In-memory stand-in for store.js (same API). Used by ?demo and when Firebase isn't configured yet.
-import { validate, DEFAULT_CHARGERS } from './model.js';
+import { validate, todayISO, DEFAULT_CHARGERS } from './model.js';
 
 let sessions = [];
 let settings = { chargers: [...DEFAULT_CHARGERS], lastCharger: null };
@@ -14,6 +14,7 @@ let seq = 0;
 export async function loadDemoData() {
   const rows = await fetch('data/history.json').then((r) => r.json());
   sessions = rows.map((r, i) => ({ id: `demo-${i}`, charger: null, note: null, createdAt: i, ...r }));
+  sessions.push({ id: 'demo-gmail-1', date: todayISO(), kwh: null, cost: 19.32, charger: 'ENEREADY', note: null, source: 'gmail', createdAt: rows.length });
   emit();
 }
 
