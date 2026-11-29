@@ -26,6 +26,9 @@ await t('missing createdAt rejected', assertFails(setDoc(s(me, 'h'), (({ created
 await t('settings ok', assertSucceeds(setDoc(doc(me, 'users/alice'), { chargers: ['Home'], lastCharger: 'Home' }, { merge: true })));
 await t('settings extra field rejected', assertFails(setDoc(doc(me, 'users/alice'), { admin: true }, { merge: true })));
 await t('other settings read denied', assertFails(getDoc(doc(other, 'users/alice'))));
+await t('gmail-sourced create ok', assertSucceeds(setDoc(s(me, 'gm'), { ...good(), source: 'gmail', receiptId: 'msg123' })));
+await t('owner can edit gmail row', assertSucceeds(updateDoc(s(me, 'gm'), { cost: 9, updatedAt: serverTimestamp() })));
+await t('bad source rejected', assertFails(setDoc(s(me, 'gx'), { ...good(), source: 'hacker' })));
 await t('owner delete', assertSucceeds(deleteDoc(s(me))));
 await t('root collection denied', assertFails(setDoc(doc(me, 'other/x'), { a: 1 })));
 await env.cleanup();

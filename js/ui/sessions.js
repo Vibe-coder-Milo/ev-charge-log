@@ -23,6 +23,11 @@ function rowFor(s, onOpen) {
   top.append(el('b', 'num', `${s.kwh} kWh`));
   const r = rate(s);
   if (r !== null) top.append(' ', el('span', 'muted num ss-rate', `$${r.toFixed(3)}`));
+  if (s.source === 'gmail') {
+    const gm = el('span', 'badge ss-gmail', '✉');
+    gm.title = 'Added automatically from a Gmail receipt'; gm.setAttribute('aria-label', 'From Gmail receipt');
+    top.append(' ', gm);
+  }
   const f = flagOf(s);
   if (f) {
     const bd = el('span', 'badge', '⚠ check');

@@ -20,6 +20,7 @@ export function watchSessions(cb) {
       const x = d.data();
       return {
         id: d.id, date: x.date, kwh: x.kwh, cost: x.cost, charger: x.charger ?? null, note: x.note ?? null,
+        source: x.source ?? 'manual',
         createdAt: x.createdAt?.toMillis?.() ?? Date.now(),
       };
     });
