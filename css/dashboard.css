@@ -1,0 +1,16 @@
+.dash { display: grid; gap: 12px; }
+.dash-hero { background: var(--accent); color: var(--on); border-radius: 22px; padding: 22px 20px; }
+.dash-hero-label { opacity: .85; font-size: 14px; }
+.dash-hero-big { font-size: 46px; font-weight: 800; line-height: 1.05; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.dash-hero-cmp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.dash-hero-delta { display: inline-block; background: color-mix(in srgb, var(--on) 22%, transparent); border-radius: 99px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
+.dash-hero-vs { font-size: 13px; opacity: .85; }
+.dash-hero-meta { font-size: 13px; opacity: .85; margin-top: 8px; }
+.dash-hero-empty .dash-hero-meta { font-size: 16px; opacity: 1; font-weight: 600; }
+.dash-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dash-tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; min-width: 0; }
+.dash-tile b { display: block; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-tile small { font-size: 11px; color: var(--muted); }
+.dash-chart-title { font-size: 14px; }
+.dash-cv { position: relative; height: 240px; margin-top: 8px; }
+.dash-cv canvas { max-width: 100%; }

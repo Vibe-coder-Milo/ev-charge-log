@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EV Charge Log</title>
+  <meta name="description" content="Log EV charging sessions and track cost trends.">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Charge Log">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/sessions.css">
+  <link rel="stylesheet" href="css/sheet.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <section id="signin" class="signin" hidden>
+    <div class="signin-card">
+      <div class="brand">⚡ EV Charge Log</div>
+      <p class="muted">Sign in to see your charging history. Only your account can read or change your data.</p>
+      <button id="signin-btn" class="btn btn-primary">Sign in with Google</button>
+    </div>
+  </section>
+
+  <main id="app" hidden>
+    <header class="topbar">
+      <div class="brand">⚡ EV CHARGING</div>
+      <span id="sync" class="sync muted"></span>
+      <button id="menu-btn" class="icon-btn" aria-label="Menu">⋯</button>
+    </header>
+    <section id="dashboard" aria-label="Dashboard"></section>
+    <section id="sessions" aria-label="Sessions"></section>
+    <button id="fab" class="fab" aria-label="Log a charge">+</button>
+  </main>
+
+  <div id="overlay-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

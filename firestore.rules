@@ -1,0 +1,36 @@
+rules_version = '2';
+// Only the signed-in owner can read/write their own data. Everything else is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validSession(d) {
+      return d.keys().hasOnly(['date', 'kwh', 'cost', 'charger', 'note', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['date', 'kwh', 'cost', 'createdAt', 'updatedAt'])
+        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.kwh is number && d.kwh > 0 && d.kwh < 200
+        && d.cost is number && d.cost >= 0 && d.cost < 500
+        && (!('charger' in d) || d.charger == null || (d.charger is string && d.charger.size() <= 40))
+        && (!('note' in d) || d.note == null || (d.note is string && d.note.size() <= 300))
+        && d.createdAt is timestamp && d.updatedAt is timestamp;
+    }
+
+    function validSettings(d) {
+      return d.keys().hasOnly(['chargers', 'lastCharger'])
+        && (!('chargers' in d) || (d.chargers is list && d.chargers.size() <= 20))
+        && (!('lastCharger' in d) || d.lastCharger == null || (d.lastCharger is string && d.lastCharger.size() <= 40));
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validSettings(request.resource.data);
+
+      match /sessions/{sessionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validSession(request.resource.data);
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+/* Design tokens + shell. Component styles live in their own files (dashboard/sessions/sheet/menu.css). */
+:root {
+  --bg: #f4f5f7; --card: #fff; --fg: #14181f; --muted: #6a7280; --line: #e1e4ea;
+  --accent: #0f9d6e; --accent2: #e0801a; --on: #fff;
+  --warn: #b45309; --warnbg: #fef3c7; --danger: #d92d20;
+  --radius: 16px; --gutter: 16px;
+  --shadow: 0 4px 18px rgb(0 0 0 / .12);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1116; --card: #1a1f27; --fg: #eceff4; --muted: #98a1b0; --line: #2b323d;
+    --accent: #34d399; --accent2: #f5a742; --on: #06281c;
+    --warn: #fbbf24; --warnbg: #3a2a07; --danger: #f87171;
+    --shadow: 0 4px 18px rgb(0 0 0 / .5);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--warnbg); color: var(--warn); white-space: nowrap; }
+.btn { border-radius: 14px; padding: 14px 18px; font-weight: 700; }
+.btn-primary { background: var(--accent); color: var(--on); }
+.btn-secondary { background: var(--card); border: 1px solid var(--line); }
+.btn-danger { color: var(--danger); border: 1px solid var(--danger); }
+input, select, textarea {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; width: 100%; min-width: 0;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#app {
+  max-width: 560px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 8px) var(--gutter) calc(env(safe-area-inset-bottom) + 96px);
+}
+.topbar { display: flex; align-items: center; gap: 8px; padding: 8px 0 14px; }
+.brand { font-weight: 700; letter-spacing: .06em; font-size: 15px; }
+.sync { font-size: 12px; margin-left: auto; }
+.icon-btn { font-size: 22px; line-height: 1; padding: 6px 10px; border-radius: 10px; margin-left: 4px; }
+.fab {
+  position: fixed; right: max(var(--gutter), calc(50% - 280px + var(--gutter)));
+  bottom: calc(env(safe-area-inset-bottom) + 20px);
+  width: 60px; height: 60px; border-radius: 50%;
+  background: var(--accent); color: var(--on); font-size: 32px; line-height: 1; box-shadow: var(--shadow); z-index: 20;
+}
+.signin { min-height: 100dvh; display: grid; place-items: center; padding: var(--gutter); }
+.signin-card { max-width: 360px; text-align: center; display: grid; gap: 16px; }
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 96px);
+  background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px;
+  z-index: 100; max-width: calc(100% - 32px); box-shadow: var(--shadow);
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

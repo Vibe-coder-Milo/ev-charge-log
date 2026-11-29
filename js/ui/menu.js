@@ -1,0 +1,98 @@
+// Overflow menu: popover with Export CSV / Manage chargers / Sign out, plus a chargers editor panel.
+import { toCSV, todayISO } from '../model.js';
+import { toast } from './toast.js';
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+
+function exportCSV(state) {
+  const blob = new Blob([toCSV(state.sessions)], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `ev-charge-log-${todayISO()}.csv`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function openMenu({ state, store, signOut }) {
+  const root = document.getElementById('overlay-root');
+  root.querySelector('.mn-wrap')?.remove();
+  const opener = document.activeElement;
+  const wrap = el('div', 'mn-wrap');
+  const backdrop = el('div', 'mn-backdrop');
+  const pop = el('div', 'mn-pop');
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', 'Menu');
+  wrap.append(backdrop, pop);
+  root.append(wrap);
+
+  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  function close() {
+    document.removeEventListener('keydown', onKey, true);
+    wrap.remove();
+    if (opener && opener.isConnected) opener.focus?.({ preventScroll: true });
+  }
+  document.addEventListener('keydown', onKey, true);
+  backdrop.addEventListener('click', close);
+
+  const item = (text, fn) => {
+    const b = el('button', 'mn-item', text); b.type = 'button'; b.addEventListener('click', fn); return b;
+  };
+
+  function showMain() {
+    const items = [
+      item('Export CSV', () => { exportCSV(state); close(); toast('CSV downloaded'); }),
+      item('Manage chargers', showChargers),
+    ];
+    if (!state.demo) items.push(item('Sign out', () => { close(); signOut?.(); }));
+    const foot = el('div', 'mn-foot muted', state.demo ? "Demo mode — changes aren't saved" : (state.user?.name || 'Signed in'));
+    pop.replaceChildren(...items, foot);
+    items[0].focus({ preventScroll: true });
+  }
+
+  function showChargers() {
+    const list = [...(state.settings.chargers || [])];
+    const head = el('div', 'mn-head');
+    const back = el('button', 'mn-back', '‹ Back'); back.type = 'button';
+    head.append(back, el('b', null, 'Chargers'));
+    const ul = el('ul', 'mn-list');
+    const input = el('input'); input.placeholder = 'Add charger'; input.maxLength = 40;
+    input.setAttribute('aria-label', 'New charger name');
+    const add = el('button', 'btn btn-secondary mn-add', 'Add'); add.type = 'button';
+    const addRow = el('div', 'mn-addrow'); addRow.append(input, add);
+    const save = el('button', 'btn btn-primary mn-save', 'Save'); save.type = 'button';
+
+    const paint = () => {
+      ul.replaceChildren(...list.map((name, i) => {
+        const li = el('li');
+        const x = el('button', 'mn-rm', '×'); x.type = 'button'; x.setAttribute('aria-label', `Remove ${name}`);
+        x.addEventListener('click', () => { list.splice(i, 1); paint(); });
+        li.append(el('span', 'mn-name', name), x);
+        return li;
+      }));
+    };
+    const doAdd = () => {
+      const v = input.value.trim().slice(0, 40);
+      if (v && !list.includes(v) && list.length < 20) { list.push(v); paint(); }
+      input.value = ''; input.focus();
+    };
+    add.addEventListener('click', doAdd);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
+    back.addEventListener('click', showMain);
+    save.addEventListener('click', () => {
+      doAdd();
+      store.saveChargers(list);
+      close();
+      toast('Chargers saved');
+    });
+    paint();
+    pop.replaceChildren(head, ul, addRow, save);
+    input.focus({ preventScroll: true });
+  }
+
+  showMain();
+}

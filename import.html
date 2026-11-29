@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Import history · EV Charge Log</title>
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .import-page { max-width: 520px; margin: 0 auto; padding: 32px var(--gutter); }
+    .import-page h1 { font-size: 22px; margin: 0 0 16px; }
+    .import-page .card p { margin: 0; }
+    .import-page .card p + p { margin-top: 12px; }
+    .import-page #actions { margin-top: 16px; }
+    .import-page #actions .btn { width: 100%; }
+    .import-page #actions p { margin: 12px 0 0; text-align: center; }
+    .import-page .error { color: var(--danger); font-weight: 600; }
+    .import-page .success { color: var(--accent); font-weight: 600; }
+    .import-page a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="import-page">
+    <h1>Import your history</h1>
+    <div id="status" class="card" role="status" aria-live="polite">Loading…</div>
+    <div id="actions"></div>
+  </main>
+  <script type="module" src="js/import.js"></script>
+</body>
+</html>

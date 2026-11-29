@@ -1,0 +1,37 @@
+.sh-wrap { position: fixed; inset: 0; z-index: 60; }
+.sh-backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / .45); animation: sh-fade .2s ease-out; }
+.sh-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px;
+  max-height: 90dvh; display: flex; flex-direction: column;
+  background: var(--card); color: var(--fg); border-radius: 22px 22px 0 0;
+  box-shadow: 0 -8px 30px rgb(0 0 0 / .35); animation: sh-up .25s cubic-bezier(.2, .8, .2, 1);
+}
+.sh-wrap.closing .sh-sheet { transform: translateY(100%); transition: transform .2s ease-in; }
+.sh-wrap.closing .sh-backdrop { opacity: 0; transition: opacity .2s; }
+@keyframes sh-up { from { transform: translateY(100%); } }
+@keyframes sh-fade { from { opacity: 0; } }
+.sh-head { padding: 8px var(--gutter) 0; flex: none; }
+.sh-grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 6px; }
+.sh-bar { display: flex; align-items: center; justify-content: space-between; }
+.sh-title { font-size: 18px; margin: 0; }
+.sh-x { font-size: 22px; color: var(--muted); padding: 6px 10px; margin-right: -10px; border-radius: 10px; }
+.sh-body { padding: 4px var(--gutter) 8px; overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; min-height: 0; }
+.sh-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sh-field { margin-top: 10px; }
+.sh-field label, .sh-lbl { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.sh-big { font-size: 28px; font-weight: 700; padding: 10px 12px; font-variant-numeric: tabular-nums; }
+.sh-rate { min-height: 24px; margin-top: 8px; font-size: 14px; color: var(--muted); }
+.sh-rate .badge { white-space: normal; }
+.sh-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 8px 14px; font-size: 15px; }
+.chip.on { background: var(--accent); color: var(--on); border-color: var(--accent); font-weight: 600; }
+.sh-link { color: var(--accent); font-weight: 600; padding: 12px 0 4px; }
+.sh-err { color: var(--danger); font-size: 13px; min-height: 18px; margin-top: 8px; }
+.sh-foot {
+  flex: none; display: flex; gap: 10px; padding: 10px var(--gutter) calc(env(safe-area-inset-bottom) + 14px);
+  border-top: 1px solid var(--line); background: var(--card);
+}
+.sh-save { flex: 1; }
+.sh-del.armed { background: var(--danger); color: var(--on); }
+.sh-undo { color: var(--accent2); font-weight: 700; padding: 0 4px 0 8px; text-decoration: underline; }
+.toast .sh-undo { color: var(--accent); }
