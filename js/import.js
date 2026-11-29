@@ -21,7 +21,7 @@ function button(label, onClick, primary = true) {
 }
 
 function errorText(e) {
-  if (e?.code === 'permission-denied') return 'Not allowed — check that you are signed in with the same Google account.';
+  if (e?.code === 'permission-denied') return 'Firestore refused the write (permission denied). Check that firestore.rules is published in the Firebase console (Firestore → Rules → Publish) for the (default) database.';
   return `Something went wrong: ${e?.message || e}`;
 }
 

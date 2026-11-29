@@ -50,7 +50,7 @@ async function boot() {
   }
 
   store = await import('./store.js');
-  store.setErrorHandler((e) => toast(e.code === 'permission-denied' ? 'Not allowed — check sign-in' : 'Sync error: ' + (e.message || e)));
+  store.setErrorHandler((e) => toast(e.code === 'permission-denied' ? 'Permission denied — check Firestore rules are published' : 'Sync error: ' + (e.message || e)));
   signOutFn = async () => { await fb.signOut(); location.reload(); };
   $('signin-btn').addEventListener('click', () => fb.signIn().catch((e) => toast('Sign-in failed: ' + e.message)));
   fb.onUser((user) => {
